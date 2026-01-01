@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Las Gardenias · Estética</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Tipografías -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --rosa:#f3d9df;
+  --rosa-osc:#c8a2a8;
+  --beige:#f6efe9;
+  --texto:#4a3b35;
+  --blanco:#ffffff;
+  --gris:#e6e6e6;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Montserrat',sans-serif;
+  background:var(--beige);
+  color:var(--texto);
+  text-align:center;
+}
+audio{display:none}
+
+/* Header */
+header{
+  background:var(--blanco);
+  padding:50px 20px 40px;
+}
+header img{
+  width:180px;
+  height:180px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#fff;
+  padding:8px;
+}
+h1{
+  font-family:'Playfair Display',serif;
+  font-size:40px;
+  margin:18px 0 8px;
+}
+.sub{margin:0 0 20px}
+
+/* Botones */
+.btn{
+  display:inline-block;
+  margin:10px;
+  padding:14px 30px;
+  background:var(--rosa-osc);
+  color:#fff;
+  text-decoration:none;
+  border-radius:30px;
+  font-weight:500;
+}
+
+/* Secciones */
+section{padding:40px 20px}
+h2{
+  font-family:'Playfair Display',serif;
+  font-size:28px;
+  margin-bottom:20px;
+}
+.cards{
+  max-width:900px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:18px;
+}
+.card{
+  background:var(--blanco);
+  padding:22px;
+  border-radius:16px;
+}
+
+/* Agenda */
+.agenda{
+  max-width:900px;
+  margin:auto;
+}
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  justify-content:center;
+  margin-bottom:16px;
+}
+select, input[type="date"], button{
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  font-size:15px;
+}
+button.primary{
+  background:var(--rosa-osc);
+  color:#fff;
+  border:none;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(90px,1fr));
+  gap:10px;
+}
+.slot{
+  background:var(--blanco);
+  padding:10px 6px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.slot.disabled{
+  background:var(--gris);
+  color:#999;
+  cursor:not-allowed;
+}
+
+/* Footer */
+footer{
+  padding:30px 15px;
+  font-size:14px;
+  color:#777;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Música relax (online) -->
+<audio autoplay loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_8b0b8a6b8a.mp3" type="audio/mpeg">
+</audio>
+
+<header>
+  <!-- Tu logo debe llamarse EXACTO: logo.jpg -->
+  <img src="logo.jpg" alt="Las Gardenias">
+  <h1>Las Gardenias</h1>
+  <p class="sub">Estética femenina · Relax & Belleza</p>
+
+  <a class="btn" href="https://wa.me/5492914052973" target="_blank">📲 WhatsApp</a>
+  <a class="btn" href="https://instagram.com/lasgardeniasbyvanesa.springer" target="_blank">📸 Instagram</a>
+</header>
+
+<section>
+  <h2>Servicios</h2>
+  <div class="cards">
+    <div class="card">💅 Manicuría y Uñas</div>
+    <div class="card">✨ Faciales</div>
+    <div class="card">🌸 Estética Integral</div>
+    <div class="card">👁️ Pestañas</div>
+  </div>
+</section>
+
+<section>
+  <h2>Agenda de Turnos</h2>
+  <p>Horario de atención: <b>8 a 20 hs</b> · Intervalos de <b>30 min</b> · Cada turno bloquea <b>2 hs</b></p>
+
+  <div class="agenda">
+    <div class="controls">
+      <input type="date" id="date">
+      <select id="service">
+        <option value="2">Uñas (2 hs)</option>
+        <option value="2">Facial (2 hs)</option>
+        <option value="2">Estética Integral (2 hs)</option>
+        <option value="2">Pestañas (2 hs)</option>
+      </select>
+      <button class="primary" id="clear">Borrar agenda del día</button>
+    </div>
+
+    <div class="grid" id="slots"></div>
+  </div>
+</section>
+
+<footer>
+  © Las Gardenias · By Vanesa Springer
+</footer>
+
+<script>
+// --- AGENDA REAL (localStorage) ---
+// 8 a 20 · 30 min · bloqueo 2 hs (4 slots)
+
+const slotsDiv = document.getElementById("slots");
+const dateInput = document.getElementById("date");
+const clearBtn = document.getElementById("clear");
+
+const today = new Date();
+dateInput.valueAsDate = today;
+
+function keyForDate(d){
+  return "booked_"+d;
+}
+
+function getBooked(){
+  const k = keyForDate(dateInput.value);
+  return JSON.parse(localStorage.getItem(k) || "[]");
+}
+function setBooked(arr){
+  const k = keyForDate(dateInput.value);
+  localStorage.setItem(k, JSON.stringify(arr));
+}
+
+function generateSlots(){
+  slotsDiv.innerHTML="";
+  const booked = getBooked();
+
+  for(let h=8; h<20; h++){
+    for(let m of [0,30]){
+      const time = `${String(h).padStart(2,"0")}:${m===0?"00":"30"}`;
+      const div = document.createElement("div");
+      div.className = "slot";
+      div.textContent = time;
+
+      if(booked.includes(time)){
+        div.classList.add("disabled");
+      }else{
+        div.onclick = ()=>book(time);
+      }
+      slotsDiv.appendChild(div);
+    }
+  }
+}
+
+function book(start){
+  let booked = getBooked();
+  let [h,m] = start.split(":").map(Number);
+
+  // bloquear 2 hs = 4 bloques de 30 min
+  const blocks=[];
+  for(let i=0;i<4;i++){
+    const total = h*60 + m + i*30;
+    const hh = Math.floor(total/60);
+    const mm = total%60;
+    blocks.push(`${String(hh).padStart(2,"0")}:${mm===0?"00":"30"}`);
+  }
+
+  // evitar superposición
+  for(const t of blocks){
+    if(booked.includes(t)){
+      alert("Ese horario ya no está disponible.");
+      return;
+    }
+  }
+
+  blocks.forEach(t=>booked.push(t));
+  setBooked(booked);
+  alert(`Turno reservado de ${blocks[0]} a ${blocks[blocks.length-1]}`);
+  generateSlots();
+}
+
+clearBtn.onclick = ()=>{
+  if(confirm("¿Borrar todos los turnos del día seleccionado?")){
+    setBooked([]);
+    generateSlots();
+  }
+};
+
+dateInput.onchange = generateSlots;
+generateSlots();
+</script>
+
+</body>
+</html>
